@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新生选线助手</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, "PingFang SC", sans-serif;
+            background: #f5f6f8;
+            color: #1a1a1a;
+            line-height: 1.6;
+            padding: 16px;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+
+        .sub {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        label.field-label {
+            display: block;
+            font-size: 0.85rem;
+            color: #444;
+            margin: 14px 0 6px;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="date"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #fff;
+        }
+
+        .option-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .option-btn {
+            flex: 1 1 45%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fafafa;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-align: left;
+            color: #333;
+            transition: all 0.15s;
+        }
+
+        .option-btn:hover {
+            border-color: #b7d5c5;
+        }
+
+        .option-btn.active {
+            border-color: #2d6a4f;
+            background: #eef6f1;
+            color: #1b4332;
+            font-weight: 600;
+        }
+
+        .option-btn .hint {
+            display: block;
+            font-size: 0.72rem;
+            color: #888;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .option-btn.active .hint {
+            color: #52796f;
+        }
+
+        button.primary {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #2d6a4f;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 18px;
+            cursor: pointer;
+        }
+
+        button.primary:active {
+            opacity: 0.85;
+        }
+
+        .trail-card {
+            border-left: 4px solid #2d6a4f;
+        }
+
+        .trail-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+        }
+
+        .trail-meta {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .trail-translate {
+            font-size: 0.9rem;
+            background: #eef6f1;
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .trail-quit {
+            font-size: 0.85rem;
+            color: #8a4b00;
+            background: #fff6e6;
+            padding: 8px 10px;
+            border-radius: 6px;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            background: #e8e8e8;
+            color: #555;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin: 2px 4px 2px 0;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin: 16px 0 8px;
+            color: #2d6a4f;
+        }
+
+        .weather-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.82rem;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #eef4ff;
+            color: #1d4e89;
+        }
+
+        .weather-bar.rainy {
+            background: #fff3e0;
+            color: #b35300;
+        }
+
+        .weather-bar.hot {
+            background: #ffecec;
+            color: #b3261e;
+        }
+
+        .weather-bar.unavailable {
+            background: #f2f3f5;
+            color: #666;
+        }
+
+        .map-preview {
+            height: 200px;
+            border-radius: 8px;
+            margin: 10px 0;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+
+
+        .small-note {
+            color: #777;
+            font-size: .76rem;
+            margin-top: 8px;
+        }
+
+        .score-pill {
+            display: inline-block;
+            background: #eef6f1;
+            color: #1b4332;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: .72rem;
+            margin: 2px 6px 2px 0;
+        }
+
+        .recommend-reasons,
+        .recommend-cautions {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #f6f8f6;
+            font-size: .82rem;
+        }
+
+        .recommend-cautions {
+            background: #fff8ed;
+        }
+
+        .recommend-reasons ul,
+        .recommend-cautions ul,
+        .rejected-item ul {
+            padding-left: 20px;
+            margin-top: 4px;
+        }
+
+        .rejected-item {
+            border-top: 1px solid #eee;
+            padding: 9px 0;
+            font-size: .82rem;
+        }
+
+        .result-intro p {
+            font-size: .82rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body data-page="index">
+    <h1>新生选线助手</h1>
+    <p class="sub">选一条适合你的线，看路径、看天气、告诉你穿什么带什么。</p>
+
+    <div class="card">
+        <label class="field-label">直接搜线路名（可选）</label>
+        <input type="text" id="searchInput" placeholder="例如：吴山小猪线 / 标毅线 / 狐狸线">
+    </div>
+
+    <div class="card" id="inputCard">
+        <label class="field-label">体力水平</label>
+        <div class="option-group" id="fitnessGroup">
+            <button class="option-btn" data-value="low">几乎不运动<span class="hint">久坐为主，很少连续走路超 1 小时</span></button>
+            <button class="option-btn active" data-value="mid">偶尔运动<span class="hint">每周 1-2 次，能连续走 2-3
+                    小时</span></button>
+            <button class="option-btn" data-value="high">经常运动<span class="hint">每周 3 次以上，能走 4-5 小时</span></button>
+            <button class="option-btn" data-value="exp">有户外经验<span class="hint">走过 10km 以上徒步，知道自己的节奏</span></button>
+        </div>
+
+        <label class="field-label">可用时间</label>
+        <div class="option-group" id="timeGroup">
+            <button class="option-btn" data-value="half">半天<span class="hint">含往返，实际徒步 3-4 小时</span></button>
+            <button class="option-btn" data-value="most">大半天<span class="hint">实际徒步 5-6 小时</span></button>
+            <button class="option-btn active" data-value="full">一整天<span class="hint">实际徒步 6-8 小时</span></button>
+        </div>
+
+        <label class="field-label">同行人员</label>
+        <div class="option-group" id="companyGroup">
+            <button class="option-btn active" data-value="friends">朋友/同学<span class="hint">体力相近</span></button>
+            <button class="option-btn" data-value="alone">独自</button>
+            <button class="option-btn" data-value="child">带小孩<span class="hint">12 岁以下</span></button>
+            <button class="option-btn" data-value="elder">带长辈<span class="hint">60 岁以上或膝盖有旧伤</span></button>
+        </div>
+
+        <label class="field-label">徒步经验</label>
+        <div class="option-group" id="experienceGroup">
+            <button class="option-btn" data-value="yes">有徒步经验<span class="hint">走过多条 8-10km 以上路线</span></button>
+            <button class="option-btn active" data-value="no">没有或经验较少<span class="hint">第一次徒步或只走过短线</span></button>
+        </div>
+
+        <label class="field-label">你喜欢较大的爬升吗？</label>
+        <div class="option-group" id="climbGroup">
+            <button class="option-btn" data-value="like">喜欢爬升<span class="hint">愿意挑战连续上坡和较大累计爬升</span></button>
+            <button class="option-btn active" data-value="any">都可以</button>
+            <button class="option-btn" data-value="avoid">尽量避开大爬升</button>
+        </div>
+
+        <label class="field-label">是否接受野路？</label>
+        <div class="option-group" id="wildGroup">
+            <button class="option-btn" data-value="yes">可以接受<span class="hint">能接受非铺装小路或部分野径</span></button>
+            <button class="option-btn active" data-value="no">不接受<span class="hint">优先成熟、清晰的步道</span></button>
+            <button class="option-btn" data-value="any">无所谓</button>
+        </div>
+        <label class="field-label">出发日期（可选，用于天气判断）</label>
+        <input type="date" id="date">
+
+        <button class="primary" id="matchBtn">帮我选线</button>
+    </div>
+
+    <div id="resultArea"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="data.js"></script>
+    <script src="recommend.js"></script>
+    <script src="difficulty.js"></script>
+    <script src="risk.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
